@@ -225,6 +225,24 @@
         "url": "https://flakehub.com/f/DeterminateSystems/flake-schemas/%3D0.5.0.tar.gz"
       }
     },
+    "flake-utils": {
+      "inputs": {
+        "systems": "systems_2"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -635,6 +653,7 @@
         "noctalia-nixpad": "noctalia-nixpad",
         "noctalia-plugins": "noctalia-plugins",
         "sops-nix": "sops-nix",
+        "tonearm": "tonearm",
         "twintail": "twintail"
       }
     },
@@ -685,6 +704,42 @@
         "owner": "nix-systems",
         "repo": "default",
         "type": "github"
+      }
+    },
+    "systems_2": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "tonearm": {
+      "inputs": {
+        "flake-utils": "flake-utils",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1793089927,
+        "narHash": "sha256-euHuY3Pg9D9Jg8OHX6ZXO9PzvtV7E44O7SbtKoA5NC0=",
+        "ref": "refs/heads/main",
+        "rev": "f179a6f984a2291822b58b1e2d7fd93055d3daf9",
+        "revCount": 870,
+        "type": "git",
+        "url": "https://codeberg.org/dergs/Tonearm.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://codeberg.org/dergs/Tonearm.git"
       }
     },
     "treefmt-nix": {

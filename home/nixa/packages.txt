@@ -33,7 +33,6 @@ grimblast                # grim+slurp wrapper: region shot -> clipboard + file
 wl-screenrec             # region recorder; driven by screenrecord-toggle
 libnotify
 
-# cinny-desktop lives in home.nix: it needs a WebRTC-enabled WebKitGTK override.
 tidal-hifi
 localsend
 antigravity-cli
@@ -56,3 +55,4 @@ prismlauncher
 joplin-desktop
 gh
 thunderbird
+stremio-linux-shell

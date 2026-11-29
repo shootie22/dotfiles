@@ -5,10 +5,12 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/nixos/initrd-dhcp-handover.nix
+    ../../modules/nixos/key-debounce
     ../../modules/nixos/dotfiles-sync.nix
     ../../modules/nixos/game-streaming.nix
     ../../modules/nixos/gc.nix
     ../../modules/nixos/desktop-prebuild.nix
+    ../../modules/nixos/local-llm.nix
   ];
 
   # Keep ~/git/dotfiles in step with GitHub (fetch, fast-forward when clean).
@@ -144,6 +146,12 @@
   # keyd must grab the keyboards before the compositor opens them.
   systemd.services.keyd.wantedBy = [ "graphical.target" ];
   systemd.services.greetd.after = [ "keyd.service" ];
+
+  # The G815's N switch chatters (types nn); filter it until it's fixed.
+  dotfiles.keyDebounce = {
+    enable = true;
+    keyboards = [ "046d:c33f" ];
+  };
 
   services.greetd = {
     enable = true;

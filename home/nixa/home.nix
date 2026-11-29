@@ -22,43 +22,32 @@
     # so point it at the gnome-keyring (libsecret) backend explicitly.
     (element-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
 
-    # Matrix client with Element Call voice/video rooms. Two fixes are needed
-    # on top of the nixpkgs package:
-    #
-    # 1. Cinny is a Tauri app, so its webview is WebKitGTK — which nixpkgs
-    #    builds with ENABLE_EXPERIMENTAL_FEATURES=OFF, and that flag gates
-    #    ENABLE_WEB_RTC. Without it Cinny says "your browser does not support
-    #    WebRTC". The experimental build is in the binary cache, so enabling
-    #    it costs a download rather than a WebKit compile.
-    #
-    # 2. WebKitGTK's WebRTC is backed by GStreamer, but the stock wrapper puts
-    #    only Tauri's asset plugin on GST_PLUGIN_SYSTEM_PATH_1_0. Without the
-    #    real plugin sets, RTCRtpSender.getCapabilities('video') returns *no
-    #    codecs* and addTransceiver throws InvalidAccessError, so joining a
-    #    call fails. Adding them yields H264/VP8/VP9.
-    ((cinny-desktop.override {
-      webkitgtk_4_1 = webkitgtk_4_1.override { enableExperimental = true; };
-    }).overrideAttrs (old: {
-      preFixup = (old.preFixup or "") + ''
-        gappsWrapperArgs+=(
-          --prefix GST_PLUGIN_SYSTEM_PATH_1_0 : "${lib.makeSearchPath "lib/gstreamer-1.0" (with gst_all_1; [
-            gstreamer gst-plugins-base gst-plugins-good
-            gst-plugins-bad gst-plugins-ugly gst-libav
-          ])}"
-        )
-      '';
-    }))
     # AI plan quota (Claude, Codex, ...): `ai-usagebar` prints/serves the
     # numbers, `ai-usagebar-tui` is the full-screen dashboard. Comes from a
     # flake input rather than nixpkgs, so it cannot live in packages.txt.
-    inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # nixpkgs' cargo hook makes rusqlite link the system SQLite instead of its
+    # bundled copy, and upstream's package doesn't list it.
+    (inputs.ai-usagebar.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkg-config ];
+      buildInputs = (old.buildInputs or [ ]) ++ [ sqlite ];
+    }))
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
     # pi terminal coding agent; models.json below points it at the local model.
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
     # Twintail Launcher — anime game launcher (Genshin, HSR, etc.)
-    inputs.twintail.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # The flake predates two nixpkgs changes (2026-11): pnpm's update moved
+    # the deps hash, and the cargo hook makes the -sys crates link system
+    # libraries instead of their bundled copies. Drop once upstream catches up.
+    (inputs.twintail.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (old: {
+      pnpmDeps = old.pnpmDeps.overrideAttrs {
+        outputHash = "sha256-lpqberANUFYlPKn83WeK2H5owlODjxEKxgU8aw1q6to=";
+      };
+      buildInputs = (old.buildInputs or [ ]) ++ [ aws-lc libgit2 sqlite zstd zlib ];
+    }))
     # Cube Calendar — native GTK CalDAV calendar
     inputs.cube-calendar.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # Tonearm — music player
+    inputs.tonearm.packages.${pkgs.stdenv.hostPlatform.system}.tonearm
     # Claude Desktop (chat, Cowork, Claude Code), repackaged from Anthropic's APT repo.
     # Electron doesn't recognise XDG_CURRENT_DESKTOP=Hyprland and falls back to no
     # keyring, so the sign-in isn't kept; point it at gnome-keyring explicitly.
@@ -81,6 +70,22 @@
       runtimeInputs = [ nix gnugrep gnused gawk coreutils git ];
       text = builtins.readFile ../../scripts/nix-addpkg.sh;
     })
+    # Battle.net (Diablo III) under GE-Proton via umu; see scripts/battlenet.sh.
+    (writeShellApplication {
+      name = "battlenet";
+      runtimeInputs = [ umu-launcher curl coreutils ];
+      runtimeEnv.PROTONPATH = "${proton-ge-bin.steamcompattool}";
+      text = builtins.readFile ../../scripts/battlenet.sh;
+    })
+    # `proton game.exe` for any Windows game, same GE-Proton; see scripts/proton.sh.
+    (writeShellApplication {
+      name = "proton";
+      runtimeInputs = [ umu-launcher coreutils ];
+      runtimeEnv.PROTONPATH = "${proton-ge-bin.steamcompattool}";
+      text = builtins.readFile ../../scripts/proton.sh;
+    })
+
+
   ]);
 
   # Pictures/Videos live on the media drive (~/localstorage). Point XDG straight
@@ -127,9 +132,10 @@
     fi
   '';
 
-  # pi: the local Qwen from modules/nixos/local-llm.nix as a provider. Only
+  # pi: the local models from modules/nixos/local-llm.nix as a provider. Only
   # models.json is managed here; settings.json stays writable for /model and
-  # Ctrl+S. The first request after 10 idle minutes waits while it reloads.
+  # Ctrl+S. Switching models, or the first request after 30 idle minutes,
+  # waits while the server loads it.
   home.file.".pi/agent/models.json".text = builtins.toJSON {
     providers.local = {
       baseUrl = "http://127.0.0.1:8080/v1";
@@ -148,9 +154,31 @@
         # Qwen's recommendations: precise coding when thinking, instruct otherwise.
         samplingParams = { temperature = 0.6; top_p = 0.95; top_k = 20; min_p = 0; };
         samplingParamsByThinkingLevel.off = { temperature = 0.7; top_p = 0.8; presence_penalty = 1.5; };
+      } {
+        id = "qwen3.6-35b-a3b-abliterated";
+        name = "Qwen3.6 35B-A3B abliterated (local)";
+        reasoning = true;
+        input = [ "text" ];
+        contextWindow = 131072;
+        maxTokens = 32768;
+        cost = { input = 0; output = 0; cacheRead = 0; cacheWrite = 0; };
+        compat.thinkingFormat = "qwen-chat-template";
+        samplingParams = { temperature = 0.6; top_p = 0.95; top_k = 20; min_p = 0; };
+        samplingParamsByThinkingLevel.off = { temperature = 0.7; top_p = 0.8; presence_penalty = 1.5; };
+      } {
+        id = "qwen3-coder-next";
+        name = "Qwen3-Coder-Next 80B-A3B (local)";
+        reasoning = false;   # instruct only, no thinking mode
+        input = [ "text" ];
+        contextWindow = 131072;
+        maxTokens = 32768;
+        cost = { input = 0; output = 0; cacheRead = 0; cacheWrite = 0; };
+        samplingParams = { temperature = 1.0; top_p = 0.95; top_k = 40; min_p = 0.01; };
       }];
     };
   };
+
+
 
   # grimblast reads XDG_SCREENSHOTS_DIR (via user-dirs.dirs). Point it at
   # ~/Pictures/Screenshots so shots land on the media drive. (recordings ->
@@ -441,6 +469,29 @@
     Terminal=false
     Categories=Game;
   '';
+
+  # Launcher entries for the battlenet wrapper. "Diablo III" opens Battle.net
+  # and starts the game in one go (Battle.net's own --exec, product code D3).
+  xdg.desktopEntries.battlenet = {
+    name = "Battle.net";
+    exec = "battlenet";
+    icon = "applications-games";
+    categories = [ "Game" ];
+  };
+  xdg.desktopEntries.diablo3 = {
+    name = "Diablo III";
+    exec = ''battlenet --exec="launch D3"'';
+    icon = "applications-games";
+    categories = [ "Game" ];
+  };
+
+  # GameVault (AppImage) launches Windows games with umu-run, looking in
+  # ~/.local/bin first. Without it, it downloads the upstream zipapp, which
+  # needs a python3 on PATH that NixOS doesn't have. GE-Proton goes where
+  # GameVault lists Proton builds, so it can be picked per game.
+  home.file.".local/bin/umu-run".source = "${pkgs.umu-launcher}/bin/umu-run";
+  home.file.".local/share/umu/compatibilitytools.d/GE-Proton".source =
+    pkgs.proton-ge-bin.steamcompattool;
 
   # Hyprland — hand-written Lua config + Noctalia colour template ---------
   xdg.configFile."hypr/hyprland.lua".source = ./hypr/hyprland.lua;
