@@ -102,6 +102,12 @@
       url = "git+https://git.yeetus.net/radu/cube-calendar.git?rev=9a59f4e548224b0ee4030903741c50f288e82c76";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Tonearm — music player.
+    tonearm = {
+      url = "git+https://codeberg.org/dergs/Tonearm.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
@@ -121,6 +127,7 @@
     comin,
     twintail,
     cube-calendar,
+    tonearm,
     ...
   }@inputs: rec {
     darwinConfigurations.minima = nix-darwin.lib.darwinSystem {
@@ -290,7 +297,8 @@
           dotfiles.ciRunnerVm = {
             enable = true;
             cpus = 16;
-            memoryMB = 16384;
+            # 32 GB: at 16 it ran out building Cubitrix and hung for a day (2026-10-29).
+            memoryMB = 32768;
             labels = [ "linux-amd64" "linux-amd64-workstation" ];
           };
         }
