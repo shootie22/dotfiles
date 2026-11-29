@@ -33,7 +33,6 @@ grimblast                # grim+slurp wrapper: region shot -> clipboard + file
 wl-screenrec             # region recorder; driven by screenrecord-toggle
 libnotify
 
-tidal-hifi
 localsend
 antigravity-cli
 supertuxkart

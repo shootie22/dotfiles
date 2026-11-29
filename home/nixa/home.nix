@@ -22,6 +22,17 @@
     # so point it at the gnome-keyring (libsecret) backend explicitly.
     (element-desktop.override { commandLineArgs = "--password-store=gnome-libsecret"; })
 
+    # tidal-hifi's "disable sandbox" setting turns it off from inside the app,
+    # which is too late on Linux: the renderer for Tidal's device check
+    # crashes on /dev/shm and the window stays grey. Upstream's own packages
+    # start it with --no-sandbox; nixpkgs' doesn't.
+    (symlinkJoin {
+      name = "tidal-hifi";
+      paths = [ tidal-hifi ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = "wrapProgram $out/bin/tidal-hifi --add-flags --no-sandbox";
+    })
+
     # AI plan quota (Claude, Codex, ...): `ai-usagebar` prints/serves the
     # numbers, `ai-usagebar-tui` is the full-screen dashboard. Comes from a
     # flake input rather than nixpkgs, so it cannot live in packages.txt.
