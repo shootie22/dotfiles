@@ -39,6 +39,12 @@
   # Reachable from the LAN (lan0): keys only.
   services.openssh = {
     enable = true;
+    # No RSA host key: Ed25519, plus the ML-DSA hybrid for clients that
+    # support it (the NixOS default minus RSA).
+    hostKeys = [
+      { path = "/etc/ssh/ssh_host_ed25519_key"; type = "ed25519"; }
+      { path = "/etc/ssh/ssh_host_mldsa44_ed25519_key"; type = "mldsa44-ed25519"; }
+    ];
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
