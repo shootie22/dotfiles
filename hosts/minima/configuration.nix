@@ -19,6 +19,12 @@
   # on the Mac that holds every machine's Borg backups. Unlocking FileVault
   # over SSH after a reboot happens before the data volume (and this file) is
   # there, so it shouldn't be affected; check it at the next reboot.
+  # No RSA host key (plan-crypto-sweep.md): Ed25519, which the servers' Borg
+  # jobs pin, plus ECDSA. macOS keeps the RSA key file; sshd stops offering it.
+  services.openssh.hostKeys = [
+    { type = "ecdsa"; path = "/etc/ssh/ssh_host_ecdsa_key"; }
+    { type = "ed25519"; path = "/etc/ssh/ssh_host_ed25519_key"; }
+  ];
   services.openssh.extraConfig = ''
     PasswordAuthentication no
     KbdInteractiveAuthentication no
