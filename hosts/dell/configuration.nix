@@ -154,6 +154,10 @@
     # and sops-nix derives this host's age key from it.
     hostKeys = [
       { path = "/etc/ssh/ssh_host_ed25519_key"; type = "ed25519"; }
+      # The post-quantum hybrid (ML-DSA + Ed25519), like the other hosts.
+      # sshd makes it on first start; it isn't in the bootstrap secrets, so a
+      # reinstall gives a new one (clients still know the Ed25519 key).
+      { path = "/etc/ssh/ssh_host_mldsa44_ed25519_key"; type = "mldsa44-ed25519"; }
     ];
     settings = {
       PasswordAuthentication = false;
