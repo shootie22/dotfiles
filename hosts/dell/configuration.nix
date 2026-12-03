@@ -162,6 +162,16 @@
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
+      # Post-quantum key exchange only (plan-crypto-sweep A3), dell first as
+      # the test host: OpenSSH 10 picks mlkem768x25519 by itself, but would
+      # still agree to a classical exchange if a client asked for one.
+      # sntrup761 is for clients from OpenSSH 8.5 to 9.8. Not the initrd's
+      # sshd (disk unlock), which keeps its own defaults.
+      KexAlgorithms = [
+        "mlkem768x25519-sha256"
+        "sntrup761x25519-sha512"
+        "sntrup761x25519-sha512@openssh.com"
+      ];
       PermitRootLogin = "no";
       AllowUsers = [ "dell" ];
     };
