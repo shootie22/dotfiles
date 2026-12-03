@@ -30,6 +30,13 @@
     KbdInteractiveAuthentication no
     PermitRootLogin no
   '';
+  # Post-quantum key exchange only, like the NixOS hosts (modules/nixos/ssh-pq.nix).
+  # A file of its own that sorts before macOS's 100-macos.conf: that one
+  # includes /etc/ssh/crypto.conf, which puts classical ECDH P-256 first, and
+  # sshd keeps the first value it reads for each setting.
+  environment.etc."ssh/sshd_config.d/050-pq-kex.conf".text = ''
+    KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
+  '';
   networking.hostName = "minima";
 
   nix.enable = true;
