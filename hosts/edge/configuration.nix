@@ -7,6 +7,7 @@
 
 {
   imports = [
+    ../../modules/nixos/ssh-pq.nix
     (modulesPath + "/profiles/qemu-guest.nix")
     (import ./disko.nix { device = "/dev/sda"; })
     ../../modules/nixos/comin.nix

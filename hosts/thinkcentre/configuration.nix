@@ -5,6 +5,7 @@
 
 {
   imports = [
+    ../../modules/nixos/ssh-pq.nix
     ./hardware-configuration.nix
     ../../modules/nixos/boot-safety.nix
     ../../modules/nixos/k3s-tailnet-guard.nix
