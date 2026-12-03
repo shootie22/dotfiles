@@ -49,8 +49,10 @@ in
       global
         log stdout format raw local0 info
         maxconn 20000
-        # Forward secrecy only: no TLS 1.2 suites with plain RSA key exchange.
-        ssl-default-bind-options ssl-min-ver TLSv1.2
+        # TLS 1.3 only: post-quantum key exchange (X25519MLKEM768, OpenSSL's
+        # default) needs it (plan-crypto-sweep A2). The TLS 1.2 suites below
+        # stay ECDHE-only in case the minimum is ever lowered again.
+        ssl-default-bind-options ssl-min-ver TLSv1.3
         ssl-default-bind-ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305
 
       defaults
@@ -183,7 +185,7 @@ in
       for name in ${lib.concatStringsSep " " (lib.attrNames served)}; do
         pem=${certDir}/$name.pem
         [ -s "$pem" ] && continue
-        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj "/CN=$name" \
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-384 -nodes -days 2 -subj "/CN=$name" \
           -keyout "$pem.key" -out "$pem.crt" 2>/dev/null
         cat "$pem.crt" "$pem.key" > "$pem"; rm -f "$pem.crt" "$pem.key"
         chgrp haproxy "$pem"; chmod 0640 "$pem"
