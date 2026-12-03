@@ -95,6 +95,9 @@
   # The age identity comes from the SSH host key (ssh-to-age), so there is no
   # separate age key to keep.
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  # Also the post-quantum age key (plan-crypto-sweep Phase 4), made on this
+  # host on 2026-12-03; sops-nix reads both, so secrets can move over one by one.
+  sops.age.keyFile = "/var/lib/sops-nix/key-pq.txt";
   sops.defaultSopsFile = ../../secrets/edge.yaml;
   sops.secrets.tailscale_authkey = { };
   sops.secrets.k3s_server_token = { };
