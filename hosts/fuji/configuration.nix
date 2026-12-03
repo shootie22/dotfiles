@@ -3,6 +3,7 @@
 
 {
   imports = [
+    ../../modules/nixos/ssh-pq.nix
     ./hardware-configuration.nix
     ./raw-edge.nix
     ../../modules/nixos/k3s-tailnet-guard.nix

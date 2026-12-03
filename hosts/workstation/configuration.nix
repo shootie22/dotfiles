@@ -3,6 +3,7 @@
 
 {
   imports = [
+    ../../modules/nixos/ssh-pq.nix
     ./hardware-configuration.nix
     ../../modules/nixos/initrd-dhcp-handover.nix
     ../../modules/nixos/key-debounce
