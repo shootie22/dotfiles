@@ -195,7 +195,7 @@
     # Let the DAC follow the source rate instead of resampling everything to 48k.
     # Each device only uses rates it actually supports (FiiO E17K: up to 96k;
     # Behringer UMC404HD: up to 192k).
-    extraConfig.pipewire."10-clock-rates".context.properties = {
+    extraConfig.pipewire."10-clock-rates"."context.properties" = {
       "default.clock.rate" = 48000;
       "default.clock.allowed-rates" = [ 44100 48000 88200 96000 176400 192000 ];
     };
