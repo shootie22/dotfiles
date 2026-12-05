@@ -122,11 +122,12 @@
     device = "nodev";
     efiSupport = true;
     efiInstallAsRemovable = true;
-    # The 250 MB ESP holds a kernel+initrd pair (~90 MB) per distinct kernel,
-    # so two at most: the running one and the next. With 5, a kernel update
-    # found it full (2026-11-08), and GRUB copies the new kernel before it
-    # removes old ones, so it couldn't recover by itself.
-    configurationLimit = 2;
+    # The 250 MB ESP holds a kernel+initrd pair (~99 MB on arm64, uncompressed)
+    # per distinct kernel, so two at most, and GRUB copies the new kernel before
+    # it removes old ones. With 2 entries, two older kernels plus the new one
+    # didn't fit (stuck 2026-11-19 to 2026-12-04). Keep 1: the running kernel
+    # plus the new one always fit. No boot-menu rollback; roll back with comin.
+    configurationLimit = 1;
   };
 
   fileSystems."/boot" = {
