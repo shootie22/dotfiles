@@ -65,6 +65,8 @@
     (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop.override {
       commandLineArgs = "--password-store=gnome-libsecret";
     })
+    # Helium browser, not in nixpkgs; wraps upstream's AppImage (pkgs/helium-browser).
+    (callPackage ../../pkgs/helium-browser { })
 
     (writeShellApplication {
       name = "screenrecord-toggle";
