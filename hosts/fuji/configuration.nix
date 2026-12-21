@@ -102,6 +102,13 @@
       cnpg = { namespace = "games"; clusters = [ "games-pg" ]; };
       exclude = [ "/blobs/tmp" ];
     };
+    # cats.yeetus.net (infrastructure kubernetes/services/cats).
+    cats = {
+      data = "/srv/standby/thinkcentre/cats";
+      peer = "thinkcentre";
+      cnpg = { namespace = "cats"; clusters = [ "cats-pg" ]; };
+      exclude = [ "/incoming" ];
+    };
     rybbit-clickhouse = {
       data = "/srv/standby/thinkcentre/rybbit-clickhouse";
       peer = "thinkcentre";

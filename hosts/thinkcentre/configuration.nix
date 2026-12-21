@@ -116,6 +116,18 @@
       cnpg = { namespace = "games"; clusters = [ "games-pg" ]; };
       exclude = [ "/blobs/tmp" ];
     };
+    # cats.yeetus.net (infrastructure kubernetes/services/cats): everyone's
+    # cat photos and videos and their originals, on the 4 TB disk; its
+    # Postgres primary follows it. incoming/ holds uploads in progress, not
+    # worth copying. The folder is made by hand (that service's README.md),
+    # so it isn't there while the disk isn't mounted.
+    cats = {
+      data = "/home/main/storage/cats";
+      peer = "fuji";
+      initial = true;
+      cnpg = { namespace = "cats"; clusters = [ "cats-pg" ]; };
+      exclude = [ "/incoming" ];
+    };
     rybbit-clickhouse = {
       data = "/home/main/services/rybbit/clickhouse";
       peer = "fuji";
@@ -391,6 +403,8 @@
       # Send's uploads (infrastructure kubernetes/services/send/README.md):
       # end-to-end encrypted, gone after 14 days, never backed up.
       "/home/main/storage/send-uploads"
+      # cats.yeetus.net's uploads in progress; what's finished is kept.
+      "/home/main/storage/cats/incoming"
     ];
     repo = "ssh://borgworker@100.64.0.3/Volumes/Expansion/borg_repos/server-backups";
     doInit = false;
