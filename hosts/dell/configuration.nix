@@ -201,6 +201,15 @@
   # isn't ECC, so memory errors only show up here with ECC modules.
   hardware.rasdaemon.enable = true;
 
+  # On 2026-12-21 at 22:16 it froze during a CI job without a word in the
+  # journal, and the watchdog reset it about a minute later. A CPU stuck in
+  # the kernel now panics instead, so the backtrace is kept in pstore (the
+  # firmware's ERST; systemd-pstore saves it to /var/lib/systemd/pstore on
+  # the next boot) and panic=10 reboots it sooner than the watchdog would.
+  # Not hung tasks: a CI flood can make this SSD stall for seconds.
+  boot.kernel.sysctl."kernel.softlockup_panic" = 1;
+  boot.kernel.sysctl."kernel.hardlockup_panic" = 1;
+
   # Big writes on a SATA SSD. By default the kernel lets writers fill 10-20%
   # of RAM with unwritten data (3-6 GB here) before it holds them back, then
   # pushes it at the disk in one go: a SATA disk has a single queue of 32
