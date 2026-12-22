@@ -213,6 +213,28 @@
   };
   programs.gamemode.enable = true;
 
+  # Hytale: Hypixel only ships the Linux launcher as a Flatpak bundle from
+  # their own server (not Flathub or nixpkgs). Its GNOME runtime comes from
+  # Flathub. Installed once; the launcher updates the game itself.
+  # xdg.portal is already enabled below, which flatpak requires.
+  services.flatpak.enable = true;
+  systemd.services.flatpak-hytale = {
+    description = "Install the Hytale launcher Flatpak";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    path = [ pkgs.flatpak pkgs.curl ];
+    script = ''
+      flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      flatpak info --system com.hypixel.HytaleLauncher >/dev/null 2>&1 && exit 0
+      bundle=$(mktemp --suffix=.flatpak)
+      trap 'rm -f "$bundle"' EXIT
+      curl -fsSL -o "$bundle" https://launcher.hytale.com/builds/release/linux/amd64/hytale-launcher-latest.flatpak
+      flatpak install --system --noninteractive --bundle "$bundle"
+    '';
+    serviceConfig.Type = "oneshot";
+  };
+
   # AppImages run directly (binfmt → appimage-run), so Cubitrix in
   # ~/Applications can update itself and restart.
   programs.appimage = {
