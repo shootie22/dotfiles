@@ -90,6 +90,11 @@ in
   boot.loader.efi.canTouchEfiVariables = true;
 
   boot.initrd.luks.devices."luks-d42cecf7-c82c-4396-83d7-20a1b651a281".device = "/dev/disk/by-uuid/d42cecf7-c82c-4396-83d7-20a1b651a281";
+
+  # Run ARM programs through QEMU, so this machine can build REACTOR's
+  # Raspberry Pi (reactor0) system and disk.
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
   networking.hostName = "nixpad";
   #networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 

@@ -242,6 +242,10 @@
     binfmt = true;
   };
 
+  # Run ARM programs through QEMU, so this machine can build REACTOR's
+  # Raspberry Pi (reactor0) system and disk.
+  boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+
   # Sunshine, for Moonlight on nixpad over the tailnet (workstation-stream).
   dotfiles.gameStreaming.enable = true;
 
